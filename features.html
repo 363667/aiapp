@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI助手 - 功能详情</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        dark: {
+                            100: '#1E293B',
+                            200: '#0F172A',
+                            300: '#0B1120',
+                            400: '#070D19'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'typing': 'typing 3.5s steps(40, end)',
+                        'blink-caret': 'blink-caret .75s step-end infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        typing: {
+                            'from': { width: '0' },
+                            'to': { width: '100%' },
+                        },
+                        blink-caret: {
+                            'from, to': { borderColor: 'transparent' },
+                            '50%': { borderColor: 'currentColor' },
+                        }
+                    }
+                }
+            },
+            darkMode: 'class',
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            }
+            .card-gradient {
+                background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+            }
+            .border-glow {
+                box-shadow: 0 0 5px theme('colors.primary'), 0 0 10px theme('colors.primary/50');
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(to right, theme('colors.primary'), theme('colors.accent'));
+            }
+            .bg-grid {
+                background-size: 20px 20px;
+                background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            }
+            .typing-effect {
+                overflow: hidden;
+                border-right: .15em solid theme('colors.primary');
+                white-space: nowrap;
+                margin: 0 auto;
+                letter-spacing: .15em;
+                animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+            }
+        }
+    </style>
+    <style>
+        body {
+            background-color: #070D19;
+            color: #E2E8F0;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* 粒子背景动画 */
+        #particles-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        /* 卡片悬停效果 */
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #3B82F6;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2563EB;
+        }
+        
+        /* 视频通话动画 */
+        .video-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* 权限开关样式 */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #3B82F6;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* 标签页样式 */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* 日志条目样式 */
+        .log-entry {
+            transition: all 0.2s ease;
+        }
+        
+        .log-entry:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        /* 模型卡片样式 */
+        .model-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .model-card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .model-card.active {
+            border-color: #3B82F6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        
+        /* 说明书步骤样式 */
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #3B82F6;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        
+        .step-line {
+            position: absolute;
+            left: 15px;
+            top: 30px;
+            bottom: 0;
+            width: 2px;
+            background-color: #3B82F6;
+            opacity: 0.3;
+        }
+        
+        .step-container:last-child .step-line {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-dark-400 text-gray-200 min-h-screen">
+    <!-- 粒子背景 -->
+    <canvas id="particles-bg"></canvas>
+    
+    <!-- 主容器 -->
+    <div class="container mx-auto px-4 py-6">
+        <!-- 顶部导航栏 -->
+        <header class="flex justify-between items-center mb-8">
+            <div class="flex items-center">
+                <a href="index.html" class="w-10 h-10 rounded-lg bg-gradient-to-r from-primary to-accent flex items-center justify-center mr-3">
+                    <i class="fa fa-arrow-left text-white text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">功能详情</h1>
+                    <p class="text-sm text-gray-400">探索AI助手的全部功能</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="search-btn" class="w-10 h-10 rounded-full bg-dark-100 flex items-center justify-center hover:bg-dark-200 transition">
+                    <i class="fa fa-search text-gray-400"></i>
+                </button>
+                <button id="settings-btn" class="w-10 h-10 rounded-full bg-dark-100 flex items-center justify-center hover:bg-dark-200 transition">
+                    <i class="fa fa-cog text-gray-400"></i>
+                </button>
+            </div>
+        </header>
+        
+        <!-- 标签导航 -->
+        <div class="mb-8 overflow-x-auto">
+            <div class="flex space-x-2 min-w-max">
+                <button class="tab-btn active px-4 py-2 rounded-lg bg-primary text-white" data-tab="calls">通话功能</button>
+                <button class="tab-btn px-4 py-2 rounded-lg bg-dark-100 text-gray-300 hover:bg-dark-200" data-tab="permissions">权限管理</button>
+                <button class="tab-btn px-4 py-2 rounded-lg bg-dark-100 text-gray-300 hover:bg-dark-200" data-tab="models">本地模型</button>
+                <button class="tab-btn px-4 py-2 rounded-lg bg-dark-100 text-gray-300 hover:bg-dark-200" data-tab="logs">日志模块</button>
+                <button class="tab-btn px-4 py-2 rounded-lg bg-dark-100 text-gray-300 hover:bg-dark-200" data-tab="guide">使用指南</button>
+            </div>
+        </div>
+        
+        <!-- 主内容区域 -->
+        <main>
+            <!-- 通话功能标签页 -->
+            <div id="calls" class="tab-content active">
+                <!-- 语音通话 -->
+                <section class="mb-8">
+                    <div class="bg-dark-200 rounded-xl p-6 border border-dark-100 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-primary/10 rounded-full filter blur-3xl -mr-10 -mt-10"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-xl font-bold text-white">语音通话</h2>
+                                <span class="text-xs bg-green-500/20 text-green-500 px-2 py-1 rounded-full">在线</span>
+                            </div>
+                            
+                            <div class="flex flex-col items-center justify-center py-8">
+                                <div class="w-32 h-32 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center mb-6 relative">
+                                    <i class="fa fa-microphone text-white text-4xl"></i>
+                                    <div class="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-green-500 flex items-center justify-center border-2 border-dark-200">
+                                        <i class="fa fa-volume-up text-white"></i>
+                                    </div>
+                                </div>
+                                <h3 class="text-xl font-semibold text-white mb-2">AI助手</h3>
+                                <p class="text-gray-400 mb-6">随时可以开始语音通话</p>
+                                
+                                <div class="flex space-x-4">
+                                    <button id="start-voice-call" class="w-14 h-14 rounded-full bg-green-500 flex items-center justify-center text-white text-xl hover:bg-green-600 transition">
+                                        <i class="fa fa-phone"></i>
+                                    </button>
+                                    <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                                        <i class="fa fa-star"></i>
+                                    </button>
+                                    <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                                        <i class="fa fa-cog"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-dark-100 rounded-lg p-4">
+                                <h3 class="text-sm font-medium text-gray-400 mb-3">通话记录</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center mr-3">
+                                                <i class="fa fa-robot text-white"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">AI助手</p>
+                                                <p class="text-xs text-gray-500">今天 10:30</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <span class="text-xs text-gray-500 mr-2">5分钟</span>
+                                            <button class="text-primary">
+                                                <i class="fa fa-phone"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center mr-3">
+                                                <i class="fa fa-robot text-white"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">AI助手</p>
+                                                <p class="text-xs text-gray-500">昨天 15:45</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <span class="text-xs text-gray-500 mr-2">12分钟</span>
+                                            <button class="text-primary">
+                                                <i class="fa fa-phone"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 视频通话 -->
+                <section class="mb-8">
+                    <div class="bg-dark-200 rounded-xl p-6 border border-dark-100 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-accent/10 rounded-full filter blur-3xl -mr-10 -mt-10"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-xl font-bold text-white">视频通话</h2>
+                                <span class="text-xs bg-green-500/20 text-green-500 px-2 py-1 rounded-full">可用</span>
+                            </div>
+                            
+                            <div class="flex flex-col items-center justify-center py-8">
+                                <div class="w-40 h-40 rounded-xl bg-gradient-to-br from-dark-100 to-dark-300 flex items-center justify-center mb-6 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <i class="fa fa-video-camera text-gray-600 text-5xl"></i>
+                                    </div>
+                                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm font-medium">AI助手</span>
+                                            <div class="w-3 h-3 rounded-full bg-green-500 video-pulse"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8 w-full max-w-md">
+                                    <div class="avatar-option active cursor-pointer">
+                                        <div class="w-16 h-16 rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center mb-2 mx-auto border-2 border-primary">
+                                            <i class="fa fa-android text-white text-2xl"></i>
+                                        </div>
+                                        <p class="text-xs text-center">默认形象</p>
+                                    </div>
+                                    <div class="avatar-option cursor-pointer">
+                                        <div class="w-16 h-16 rounded-lg bg-gradient-to-r from-pink-500 to-red-500 flex items-center justify-center mb-2 mx-auto">
+                                            <i class="fa fa-user text-white text-2xl"></i>
+                                        </div>
+                                        <p class="text-xs text-center">卡通人物</p>
+                                    </div>
+                                    <div class="avatar-option cursor-pointer">
+                                        <div class="w-16 h-16 rounded-lg bg-gradient-to-r from-green-500 to-teal-500 flex items-center justify-center mb-2 mx-auto">
+                                            <i class="fa fa-paw text-white text-2xl"></i>
+                                        </div>
+                                        <p class="text-xs text-center">动物形象</p>
+                                    </div>
+                                    <div class="avatar-option cursor-pointer">
+                                        <div class="w-16 h-16 rounded-lg bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center mb-2 mx-auto">
+                                            <i class="fa fa-plus text-white text-2xl"></i>
+                                        </div>
+                                        <p class="text-xs text-center">导入形象</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex space-x-4">
+                                    <button id="start-video-call" class="w-14 h-14 rounded-full bg-green-500 flex items-center justify-center text-white text-xl hover:bg-green-600 transition">
+                                        <i class="fa fa-video-camera"></i>
+                                    </button>
+                                    <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                                        <i class="fa fa-microphone-slash"></i>
+                                    </button>
+                                    <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                                        <i class="fa fa-eye-slash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- 权限管理标签页 -->
+            <div id="permissions" class="tab-content">
+                <section class="mb-8">
+                    <div class="bg-dark-200 rounded-xl p-6 border border-dark-100">
+                        <h2 class="text-xl font-bold text-white mb-6">权限管理</h2>
+                        
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-lg font-medium text-white">基础权限</h3>
+                                <span class="text-xs bg-green-500/20 text-green-500 px-2 py-1 rounded-full">已授权 4/5</span>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-microphone text-blue-500"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">麦克风</p>
+                                            <p class="text-xs text-gray-500">用于语音识别和通话</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex justify-between items-center bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-camera text-green-500"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">摄像头</p>
+                                            <p class="text-xs text-gray-500">用于视频通话</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex justify-between items-center bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-folder-open text-yellow-500"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">存储</p>
+                                            <p class="text-xs text-gray-500">读写文件和数据</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex justify-between items-center bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-window-maximize text-purple-500"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">悬浮窗</p>
+                                            <p class="text-xs text-gray-500">显示悬浮助手</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex justify-between items-center bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-lg bg-red-500/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-universal-access text-red-500"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">无障碍</p>
+                                            <p class="text-xs text-gray-500">控制手机操作</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-lg font-medium text-white">高级权限</h3>
+                                <button class="text-xs text-primary hover:underline">管理全部</button>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-clock-o text-indigo-500"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">系统设置</p>
+                                            <p class="text-xs text-gray-500">修改系统设置</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex justify-between items-center bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-lg bg-pink-500/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-bell text-pink-500"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">通知</p>
+                                            <p class="text-xs text-gray-500">发送和读取通知</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-dark-100 rounded-lg p-4">
+                            <h3 class="text-lg font-medium text-white mb-3">权限防火墙</h3>
+                            <p class="text-sm text-gray-400 mb-4">设置AI助手不能访问的应用和功能</p>
+                            
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center mr-2">
+                                            <i class="fa fa-shield text-gray-400"></i>
+                                        </div>
+                                        <span class="text-sm">禁止访问相册</span>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center mr-2">
+                                            <i class="fa fa-shield text-gray-400"></i>
+                                        </div>
+                                        <span class="text-sm">禁止发送短信</span>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center mr-2">
+                                            <i class="fa fa-shield text-gray-400"></i>
+                                        </div>
+                                        <span class="text-sm">禁止访问支付应用</span>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full bg-dark-300 hover:bg-dark-200 text-white py-2 rounded-lg text-sm flex items-center justify-center">
+                                <i class="fa fa-plus mr-2"></i> 添加禁止项
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- 本地模型标签页 -->
+            <div id="models" class="tab-content">
+                <section class="mb-8">
+                    <div class="bg-dark-200 rounded-xl p-6 border border-dark-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-white">本地模型系统</h2>
+                            <button class="text-sm bg-primary hover:bg-primary/80 text-white px-3 py-1 rounded-lg flex items-center">
+                                <i class="fa fa-download mr-1"></i> 下载模型
+                            </button>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-medium text-white">已安装模型</h3>
+                                <span class="text-xs text-gray-400">共3个模型</span>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="model-card active bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <h4 class="font-medium text-white">轻量语音模型 v2.1</h4>
+                                            <p class="text-xs text-gray-500">适用于语音识别和语音控制</p>
+                                        </div>
+                                        <span class="text-xs bg-primary/20 text-primary px-2 py-1 rounded">当前使用</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs text-gray-400 mb-3">
+                                        <span>大小: 128MB</span>
+                                        <span>准确率: 95.2%</span>
+                                        <span>速度: 极快</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">设为默认</button>
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">详情</button>
+                                        <button class="w-8 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="model-card bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <h4 class="font-medium text-white">全能模型 v1.5</h4>
+                                            <p class="text-xs text-gray-500">适用于对话、控制和自动化</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs text-gray-400 mb-3">
+                                        <span>大小: 512MB</span>
+                                        <span>准确率: 98.7%</span>
+                                        <span>速度: 中等</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">设为默认</button>
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">详情</button>
+                                        <button class="w-8 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="model-card bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <h4 class="font-medium text-white">游戏助手模型 v1.2</h4>
+                                            <p class="text-xs text-gray-500">专门用于游戏自动化</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs text-gray-400 mb-3">
+                                        <span>大小: 256MB</span>
+                                        <span>准确率: 92.5%</span>
+                                        <span>速度: 快</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">设为默认</button>
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">详情</button>
+                                        <button class="w-8 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-medium text-white">推荐模型</h3>
+                                <button class="text-xs text-primary hover:underline">查看全部</button>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <h4 class="font-medium text-white">专业语音模型 v3.0</h4>
+                                            <p class="text-xs text-gray-500">增强的语音识别和合成能力</p>
+                                        </div>
+                                        <span class="text-xs bg-green-500/20 text-green-500 px-2 py-1 rounded">新</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs text-gray-400 mb-3">
+                                        <span>大小: 384MB</span>
+                                        <span>准确率: 99.1%</span>
+                                        <span>速度: 快</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="flex-1 bg-primary hover:bg-primary/80 text-white py-1 rounded text-xs">
+                                            <i class="fa fa-download mr-1"></i> 下载
+                                        </button>
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">详情</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-dark-100 p-4 rounded-lg">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <h4 class="font-medium text-white">多语言模型 v2.0</h4>
+                                            <p class="text-xs text-gray-500">支持多种语言的对话和控制</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs text-gray-400 mb-3">
+                                        <span>大小: 768MB</span>
+                                        <span>准确率: 97.8%</span>
+                                        <span>速度: 中等</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="flex-1 bg-primary hover:bg-primary/80 text-white py-1 rounded text-xs">
+                                            <i class="fa fa-download mr-1"></i> 下载
+                                        </button>
+                                        <button class="flex-1 bg-dark-300 hover:bg-dark-200 text-white py-1 rounded text-xs">详情</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-dark-100 rounded-lg p-4">
+                            <h3 class="text-lg font-medium text-white mb-3">模型导入</h3>
+                            <p class="text-sm text-gray-400 mb-4">从本地存储导入自定义模型</p>
+                            
+                            <div class="border-2 border-dashed border-dark-300 rounded-lg p-8 flex flex-col items-center justify-center">
+                                <i class="fa fa-folder-open text-gray-500 text-4xl mb-4"></i>
+                                <p class="text-sm text-gray-400 mb-2">点击或拖拽模型文件到此处</p>
+                                <p class="text-xs text-gray-500 mb-4">支持 .model 和 .onnx 格式</p>
+                                <button class="bg-primary hover:bg-primary/80 text-white px-4 py-2 rounded-lg text-sm">
+                                    选择文件
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- 日志模块标签页 -->
+            <div id="logs" class="tab-content">
+                <section class="mb-8">
+                    <div class="bg-dark-200 rounded-xl p-6 border border-dark-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-white">日志模块</h2>
+                            <div class="flex space-x-2">
+                                <button class="text-sm bg-dark-100 hover:bg-dark-300 text-white px-3 py-1 rounded-lg flex items-center">
+                                    <i class="fa fa-download mr-1"></i> 导出
+                                </button>
+                                <button class="text-sm bg-dark-100 hover:bg-dark-300 text-white px-3 py-1 rounded-lg flex items-center">
+                                    <i class="fa fa-trash mr-1"></i> 清除
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <div class="flex space-x-2 mb-4 overflow-x-auto pb-2">
+                                <button class="log-filter-btn active whitespace-nowrap px-3 py-1.5 rounded-full bg-primary text-white text-sm">全部</button>
+                                <button class="log-filter-btn whitespace-nowrap px-3 py-1.5 rounded-full bg-dark-100 text-gray-300 text-sm">操作</button>
+                                <button class="log-filter-btn whitespace-nowrap px-3 py-1.5 rounded-full bg-dark-100 text-gray-300 text-sm">对话</button>
+                                <button class="log-filter-btn whitespace-nowrap px-3 py-1.5 rounded-full bg-dark-100 text-gray-300 text-sm">唤醒</button>
+                                <button class="log-filter-btn whitespace-nowrap px-3 py-1.5 rounded-full bg-dark-100 text-gray-300 text-sm">游戏学习</button>
+                                <button class="log-filter-btn whitespace-nowrap px-3 py-1.5 rounded-full bg-dark-100 text-gray-300 text-sm">错误</button>
+                            </div>
+                            
+                            <div class="bg-dark-100 rounded-lg p-2 max-h-96 overflow-y-auto">
+                                <div class="space-y-1">
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-primary">操作</span>
+                                            <span class="text-xs text-gray-500">今天 14:32:15</span>
+                                        </div>
+                                        <p class="text-sm">执行命令: 打开微信</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-green-500">对话</span>
+                                            <span class="text-xs text-gray-500">今天 14:30:08</span>
+                                        </div>
+                                        <p class="text-sm">用户: 我想设置一个明天早上7点的闹钟</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-green-500">对话</span>
+                                            <span class="text-xs text-gray-500">今天 14:30:12</span>
+                                        </div>
+                                        <p class="text-sm">AI: 好的，我已经为你设置了明天早上7点的闹钟</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-blue-500">唤醒</span>
+                                            <span class="text-xs text-gray-500">今天 14:29:55</span>
+                                        </div>
+                                        <p class="text-sm">通过唤醒词"你好，助手"唤醒</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-purple-500">游戏学习</span>
+                                            <span class="text-xs text-gray-500">今天 13:45:22</span>
+                                        </div>
+                                        <p class="text-sm">学习《王者荣耀》操作模式，记录了15分钟的操作数据</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-red-500">错误</span>
+                                            <span class="text-xs text-gray-500">今天 13:20:10</span>
+                                        </div>
+                                        <p class="text-sm">无法访问相机，权限被拒绝</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-primary">操作</span>
+                                            <span class="text-xs text-gray-500">今天 12:15:33</span>
+                                        </div>
+                                        <p class="text-sm">执行命令: 播放音乐</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-blue-500">唤醒</span>
+                                            <span class="text-xs text-gray-500">今天 12:15:28</span>
+                                        </div>
+                                        <p class="text-sm">通过唤醒词"你好，助手"唤醒</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-primary">操作</span>
+                                            <span class="text-xs text-gray-500">昨天 18:45:12</span>
+                                        </div>
+                                        <p class="text-sm">执行命令: 查看天气</p>
+                                    </div>
+                                    
+                                    <div class="log-entry p-3 rounded hover:bg-dark-300">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="text-xs font-medium text-purple-500">游戏学习</span>
+                                            <span class="text-xs text-gray-500">昨天 16:30:45</span>
+                                        </div>
+                                        <p class="text-sm">学习《和平精英》操作模式，记录了20分钟的操作数据</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-dark-100 rounded-lg p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-lg font-medium text-white">日志统计</h3>
+                                <span class="text-xs text-gray-400">过去7天</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
+                                <div class="bg-dark-300 p-3 rounded-lg">
+                                    <p class="text-xs text-gray-400 mb-1">总日志数</p>
+                                    <p class="text-xl font-bold text-white">128</p>
+                                </div>
+                                <div class="bg-dark-300 p-3 rounded-lg">
+                                    <p class="text-xs text-gray-400 mb-1">操作记录</p>
+                                    <p class="text-xl font-bold text-primary">45</p>
+                                </div>
+                                <div class="bg-dark-300 p-3 rounded-lg">
+                                    <p class="text-xs text-gray-400 mb-1">对话记录</p>
+                                    <p class="text-xl font-bold text-green-500">56</p>
+                                </div>
+                                <div class="bg-dark-300 p-3 rounded-lg">
+                                    <p class="text-xs text-gray-400 mb-1">错误记录</p>
+                                    <p class="text-xl font-bold text-red-500">3</p>
+                                </div>
+                            </div>
+                            
+                            <div class="h-48">
+                                <canvas id="logsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- 使用指南标签页 -->
+            <div id="guide" class="tab-content">
+                <section class="mb-8">
+                    <div class="bg-dark-200 rounded-xl p-6 border border-dark-100">
+                        <h2 class="text-xl font-bold text-white mb-6">内置说明书</h2>
+                        
+                        <div class="mb-6">
+                            <div class="relative pl-12">
+                                <div class="step-container relative mb-8">
+                                    <div class="step-number">1</div>
+                                    <div class="step-line"></div>
+                                    <h3 class="text-lg font-medium text-white mb-2">首次使用设置</h3>
+                                    <p class="text-sm text-gray-400 mb-3">首次打开应用时，系统会自动检查并下载所需的离线包。请确保在WiFi环境下完成首次设置。</p>
+                                    <div class="bg-dark-100 p-3 rounded-lg">
+                                        <p class="text-xs text-gray-400"><i class="fa fa-info-circle text-primary mr-1"></i> 首次下载约需100-500MB流量，取决于您选择的模型大小。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="step-container relative mb-8">
+                                    <div class="step-number">2</div>
+                                    <div class="step-line"></div>
+                                    <h3 class="text-lg font-medium text-white mb-2">语音唤醒设置</h3>
+                                    <p class="text-sm text-gray-400 mb-3">设置您喜欢的唤醒词，让AI助手随时听候您的指令。</p>
+                                    <div class="bg-dark-100 p-3 rounded-lg mb-3">
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 打开应用首页</p>
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 点击"唤醒词"旁边的编辑按钮</p>
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 输入您喜欢的唤醒词或选择预设选项</p>
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 点击"保存"完成设置</p>
+                                    </div>
+                                    <div class="flex justify-center">
+                                        <div class="w-full max-w-md bg-dark-300 rounded-lg overflow-hidden">
+                                            <img src="https://img.freepik.com/free-vector/voice-assistant-concept-illustration_114360-5384.jpg" alt="语音唤醒设置" class="w-full h-48 object-cover">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="step-container relative mb-8">
+                                    <div class="step-number">3</div>
+                                    <div class="step-line"></div>
+                                    <h3 class="text-lg font-medium text-white mb-2">个性化设置</h3>
+                                    <p class="text-sm text-gray-400 mb-3">自定义AI助手的形象、声音和个性，打造专属于您的智能伙伴。</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
+                                        <div class="bg-dark-100 p-3 rounded-lg">
+                                            <h4 class="text-sm font-medium text-white mb-2">基础个人化</h4>
+                                            <ul class="text-xs text-gray-400 space-y-1">
+                                                <li>• 设置AI昵称</li>
+                                                <li>• 选择AI性别</li>
+                                                <li>• 设置关系类型</li>
+                                                <li>• 调整亲密程度</li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-dark-100 p-3 rounded-lg">
+                                            <h4 class="text-sm font-medium text-white mb-2">声音自定义</h4>
+                                            <ul class="text-xs text-gray-400 space-y-1">
+                                                <li>• 选择预设音色</li>
+                                                <li>• 导入自定义声音</li>
+                                                <li>• 调整语速语调</li>
+                                                <li>• 设置语音风格</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-center">
+                                        <div class="w-full max-w-md bg-dark-300 rounded-lg overflow-hidden">
+                                            <img src="https://img.freepik.com/free-vector/avatar-illustration_23-2148742478.jpg" alt="个性化设置" class="w-full h-48 object-cover">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="step-container relative mb-8">
+                                    <div class="step-number">4</div>
+                                    <div class="step-line"></div>
+                                    <h3 class="text-lg font-medium text-white mb-2">语音控制使用</h3>
+                                    <p class="text-sm text-gray-400 mb-3">通过语音指令控制手机，实现免手操作。</p>
+                                    <div class="bg-dark-100 p-3 rounded-lg mb-3">
+                                        <h4 class="text-sm font-medium text-white mb-2">常用语音指令示例</h4>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            <div class="flex items-center">
+                                                <i class="fa fa-microphone text-primary mr-2"></i>
+                                                <span class="text-xs">"打开微信"</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <i class="fa fa-microphone text-primary mr-2"></i>
+                                                <span class="text-xs">"播放音乐"</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <i class="fa fa-microphone text-primary mr-2"></i>
+                                                <span class="text-xs">"设置明天7点闹钟"</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <i class="fa fa-microphone text-primary mr-2"></i>
+                                                <span class="text-xs">"查看今天天气"</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <i class="fa fa-microphone text-primary mr-2"></i>
+                                                <span class="text-xs">"发送短信给张三"</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <i class="fa fa-microphone text-primary mr-2"></i>
+                                                <span class="text-xs">"打开相机拍照"</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="step-container relative mb-8">
+                                    <div class="step-number">5</div>
+                                    <div class="step-line"></div>
+                                    <h3 class="text-lg font-medium text-white mb-2">游戏自动操作</h3>
+                                    <p class="text-sm text-gray-400 mb-3">让AI助手学习并自动执行游戏操作，解放您的双手。</p>
+                                    <div class="bg-dark-100 p-3 rounded-lg mb-3">
+                                        <p class="text-xs text-gray-400"><i class="fa fa-play-circle text-blue-500 mr-1"></i> <strong>学习模式：</strong>打开游戏后，点击"学习模式"，AI会记录您的操作</p>
+                                        <p class="text-xs text-gray-400 mt-1"><i class="fa fa-play-circle text-green-500 mr-1"></i> <strong>自动模式：</strong>学习完成后，AI可以自动执行游戏操作</p>
+                                    </div>
+                                    <div class="bg-dark-300 p-3 rounded-lg">
+                                        <p class="text-xs text-gray-400"><i class="fa fa-info-circle text-yellow-500 mr-1"></i> 为了避免游戏账号被封，AI助手采用拟人化操作，包括随机点击时间、轻微抖动等，模拟真实人手操作。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="step-container relative">
+                                    <div class="step-number">6</div>
+                                    <h3 class="text-lg font-medium text-white mb-2">跨设备同步</h3>
+                                    <p class="text-sm text-gray-400 mb-3">在多台设备间同步AI助手的设置和数据。</p>
+                                    <div class="bg-dark-100 p-3 rounded-lg mb-3">
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 确保两台设备都已安装AI助手应用</p>
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 在两台设备上登录同一个账号</p>
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 在"跨设备同步"页面点击"开始同步"</p>
+                                        <p class="text-xs text-gray-400"><i class="fa fa-check-circle text-green-500 mr-1"></i> 等待同步完成，所有设置将保持一致</p>
+                                    </div>
+                                    <div class="flex justify-center">
+                                        <div class="w-full max-w-md bg-dark-300 rounded-lg overflow-hidden">
+                                            <img src="https://img.freepik.com/free-vector/sync-devices-concept-illustration_114360-5868.jpg" alt="跨设备同步" class="w-full h-48 object-cover">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-dark-100 rounded-lg p-4">
+                            <h3 class="text-lg font-medium text-white mb-3">常见问题</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="border-b border-dark-300 pb-3">
+                                    <button class="flex justify-between items-center w-full text-left">
+                                        <span class="font-medium">为什么需要下载离线包？</span>
+                                        <i class="fa fa-chevron-down text-gray-500"></i>
+                                    </button>
+                                    <div class="mt-2">
+                                        <p class="text-sm text-gray-400">离线包包含AI模型和必要资源，下载后可以在不联网的情况下使用所有功能。首次下载后，后续使用无需再次下载。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="border-b border-dark-300 pb-3">
+                                    <button class="flex justify-between items-center w-full text-left">
+                                        <span class="font-medium">如何提高语音识别准确率？</span>
+                                        <i class="fa fa-chevron-down text-gray-500"></i>
+                                    </button>
+                                    <div class="mt-2 hidden">
+                                        <p class="text-sm text-gray-400">在安静环境下使用，语速适中，清晰发音。您也可以尝试更换更适合您口音的语音模型。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="border-b border-dark-300 pb-3">
+                                    <button class="flex justify-between items-center w-full text-left">
+                                        <span class="font-medium">为什么游戏自动操作有时不流畅？</span>
+                                        <i class="fa fa-chevron-down text-gray-500"></i>
+                                    </button>
+                                    <div class="mt-2 hidden">
+                                        <p class="text-sm text-gray-400">这可能是由于手机性能限制或游戏更新导致。请确保您的手机满足最低配置要求（骁龙870及以上、8G内存以上），并定期更新AI助手以获得最佳兼容性。</p>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <button class="flex justify-between items-center w-full text-left">
+                                        <span class="font-medium">如何完全卸载AI助手？</span>
+                                        <i class="fa fa-chevron-down text-gray-500"></i>
+                                    </button>
+                                    <div class="mt-2 hidden">
+                                        <p class="text-sm text-gray-400">在应用设置中点击"清除数据"，然后在系统设置中卸载应用。这样可以确保所有本地数据被完全删除。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- 底部导航栏 -->
+        <footer class="fixed bottom-0 left-0 right-0 bg-dark-300 border-t border-dark-100 py-3 px-4 z-40">
+            <div class="container mx-auto">
+                <div class="flex justify-around">
+                    <a href="index.html" class="flex flex-col items-center text-gray-500 hover:text-primary">
+                        <i class="fa fa-home text-xl"></i>
+                        <span class="text-xs mt-1">首页</span>
+                    </a>
+                    
+                    <button class="flex flex-col items-center text-primary">
+                        <i class="fa fa-th-large text-xl"></i>
+                        <span class="text-xs mt-1">功能</span>
+                    </button>
+                    
+                    <button class="flex flex-col items-center text-gray-500 hover:text-primary">
+                        <i class="fa fa-gamepad text-xl"></i>
+                        <span class="text-xs mt-1">游戏</span>
+                    </button>
+                    
+                    <button class="flex flex-col items-center text-gray-500 hover:text-primary">
+                        <i class="fa fa-user text-xl"></i>
+                        <span class="text-xs mt-1">我的</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- 通话中模态框 -->
+    <div id="call-modal" class="fixed inset-0 bg-black/90 flex flex-col items-center justify-center z-50 hidden">
+        <div class="text-center mb-8">
+            <div class="w-32 h-32 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center mx-auto mb-4 relative">
+                <i class="fa fa-microphone text-white text-4xl"></i>
+                <div class="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-green-500 flex items-center justify-center border-2 border-black">
+                    <i class="fa fa-volume-up text-white"></i>
+                </div>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-1">AI助手</h3>
+            <p class="text-gray-400" id="call-timer">00:00:00</p>
+        </div>
+        
+        <div class="flex space-x-6">
+            <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                <i class="fa fa-microphone-slash"></i>
+            </button>
+            <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                <i class="fa fa-volume-up"></i>
+            </button>
+            <button id="end-call" class="w-14 h-14 rounded-full bg-red-500 flex items-center justify-center text-white text-xl hover:bg-red-600 transition">
+                <i class="fa fa-phone"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 视频通话中模态框 -->
+    <div id="video-call-modal" class="fixed inset-0 bg-black/90 flex flex-col items-center justify-center z-50 hidden">
+        <div class="w-full max-w-lg mx-auto mb-8">
+            <div class="relative w-full aspect-video bg-dark-300 rounded-lg overflow-hidden">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-32 h-32 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center">
+                        <i class="fa fa-android text-white text-5xl"></i>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-medium">AI助手</p>
+                            <p class="text-xs text-gray-400" id="video-call-timer">00:00:00</p>
+                        </div>
+                        <div class="w-3 h-3 rounded-full bg-green-500 video-pulse"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex space-x-6">
+            <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                <i class="fa fa-microphone-slash"></i>
+            </button>
+            <button class="w-14 h-14 rounded-full bg-dark-100 flex items-center justify-center text-gray-400 text-xl hover:bg-dark-300 transition">
+                <i class="fa fa-video-camera"></i>
+            </button>
+            <button id="end-video-call" class="w-14 h-14 rounded-full bg-red-500 flex items-center justify-center text-white text-xl hover:bg-red-600 transition">
+                <i class="fa fa-phone"></i>
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // 粒子背景动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('particles-bg');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置canvas尺寸
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 创建粒子
+            const particles = [];
+            const particleCount = 100;
+            
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 1,
+                    color: `rgba(${Math.floor(Math.random()*80+180)}, ${Math.floor(Math.random()*80+180)}, ${Math.floor(Math.random()*80+180)}, 0.5)`,
+                    speedX: Math.random() * 0.5 - 0.25,
+                    speedY: Math.random() * 0.5 - 0.25
+                });
+            }
+            
+            // 鼠标位置追踪
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+            
+            // 动画循环
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(p => {
+                    // 更新位置
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    
+                    // 边界检查
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.y > canvas.height) p.y = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    
+                    // 鼠标交互 - 靠近鼠标的粒子微微偏移
+                    const dx = p.x - mouseX;
+                    const dy = p.y - mouseY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        p.x += dx * 0.01;
+                        p.y += dy * 0.01;
+                    }
+                    
+                    // 绘制粒子
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                });
+                
+                // 连接临近粒子
+                connectParticles();
+            }
+            
+            // 连接临近的粒子
+            function connectParticles() {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(200, 200, 255, ${0.2 * (1 - dist/120)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+            
+            // 启动动画
+            animate();
+            
+            // 标签页切换
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.getAttribute('data-tab');
+                    
+                    // 更新按钮状态
+                    tabBtns.forEach(b => {
+                        b.classList.remove('active', 'bg-primary', 'text-white');
+                        b.classList.add('bg-dark-100', 'text-gray-300');
+                    });
+                    btn.classList.add('active', 'bg-primary', 'text-white');
+                    btn.classList.remove('bg-dark-100', 'text-gray-300');
+                    
+                    // 更新内容显示
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // 日志图表
+            const logsCtx = document.getElementById('logsChart');
+            if (logsCtx) {
+                const logsChart = new Chart(logsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                        datasets: [
+                            {
+                                label: '操作',
+                                data: [12, 19, 8, 15, 10, 18, 12],
+                                borderColor: 'rgba(59, 130, 246, 1)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                tension: 0.4
+                            },
+                            {
+                                label: '对话',
+                                data: [15, 12, 10, 18, 15, 25, 18],
+                                borderColor: 'rgba(16, 185, 129, 1)',
+                                backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                                tension: 0.4
+                            },
+                            {
+                                label: '错误',
+                                data: [1, 0, 2, 0, 1, 0, 0],
+                                borderColor: 'rgba(239, 68, 68, 1)',
+                                backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#e2e8f0',
+                                    padding: 15,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: 'rgba(75, 85, 99, 0.3)'
+                                },
+                                ticks: {
+                                    color: '#9ca3af'
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    color: 'rgba(75, 85, 99, 0.3)'
+                                },
+                                ticks: {
+                                    color: '#9ca3af'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 日志筛选按钮
+            const logFilterBtns = document.querySelectorAll('.log-filter-btn');
+            logFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    logFilterBtns.forEach(b => {
+                        b.classList.remove('active', 'bg-primary', 'text-white');
+                        b.classList.add('bg-dark-100', 'text-gray-300');
+                    });
+                    btn.classList.add('active', 'bg-primary', 'text-white');
+                    btn.classList.remove('bg-dark-100', 'text-gray-300');
+                });
+            });
+            
+            // 模型卡片选择
+            const modelCards = document.querySelectorAll('.model-card');
+            modelCards.forEach(card => {
+                const setDefaultBtn = card.querySelector('button:first-child');
+                if (setDefaultBtn) {
+                    setDefaultBtn.addEventListener('click', () => {
+                        modelCards.forEach(c => c.classList.remove('active'));
+                        card.classList.add('active');
+                    });
+                }
+            });
+            
+            // 头像选项选择
+            const avatarOptions = document.querySelectorAll('.avatar-option');
+            avatarOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    avatarOptions.forEach(o => {
+                        const avatar = o.querySelector('div');
+                        avatar.classList.remove('border-2', 'border-primary');
+                    });
+                    const avatar = option.querySelector('div');
+                    avatar.classList.add('border-2', 'border-primary');
+                });
+            });
+            
+            // 语音通话功能
+            const startVoiceCallBtn = document.getElementById('start-voice-call');
+            const callModal = document.getElementById('call-modal');
+            const endCallBtn = document.getElementById('end-call');
+            const callTimer = document.getElementById('call-timer');
+            
+            if (startVoiceCallBtn && callModal && endCallBtn) {
+                let callInterval;
+                let callSeconds = 0;
+                
+                startVoiceCallBtn.addEventListener('click', () => {
+                    callModal.classList.remove('hidden');
+                    
+                    // 开始计时器
+                    callInterval = setInterval(() => {
+                        callSeconds++;
+                        const hours = Math.floor(callSeconds / 3600);
+                        const minutes = Math.floor((callSeconds % 3600) / 60);
+                        const seconds = callSeconds % 60;
+                        
+                        callTimer.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    }, 1000);
+                });
+                
+                endCallBtn.addEventListener('click', () => {
+                    callModal.classList.add('hidden');
+                    clearInterval(callInterval);
+                    callSeconds = 0;
+                    callTimer.textContent = '00:00:00';
+                });
+            }
+            
+            // 视频通话功能
+            const startVideoCallBtn = document.getElementById('start-video-call');
+            const videoCallModal = document.getElementById('video-call-modal');
+            const endVideoCallBtn = document.getElementById('end-video-call');
+            const videoCallTimer = document.getElementById('video-call-timer');
+            
+            if (startVideoCallBtn && videoCallModal && endVideoCallBtn) {
+                let videoCallInterval;
+                let videoCallSeconds = 0;
+                
+                startVideoCallBtn.addEventListener('click', () => {
+                    videoCallModal.classList.remove('hidden');
+                    
+                    // 开始计时器
+                    videoCallInterval = setInterval(() => {
+                        videoCallSeconds++;
+                        const hours = Math.floor(videoCallSeconds / 3600);
+                        const minutes = Math.floor((videoCallSeconds % 3600) / 60);
+                        const seconds = videoCallSeconds % 60;
+                        
+                        videoCallTimer.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    }, 1000);
+                });
+                
+                endVideoCallBtn.addEventListener('click', () => {
+                    videoCallModal.classList.add('hidden');
+                    clearInterval(videoCallInterval);
+                    videoCallSeconds = 0;
+                    videoCallTimer.textContent = '00:00:00';
+                });
+            }
+            
+            // 常见问题折叠面板
+            const faqButtons = document.querySelectorAll('.bg-dark-100 button.flex.justify-between');
+            faqButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.nextElementSibling;
+                    const icon = button.querySelector('i');
+                    
+                    if (content.classList.contains('hidden')) {
+                        content.classList.remove('hidden');
+                        icon.classList.remove('fa-chevron-down');
+                        icon.classList.add('fa-chevron-up');
+                    } else {
+                        content.classList.add('hidden');
+                        icon.classList.remove('fa-chevron-up');
+                        icon.classList.add('fa-chevron-down');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
